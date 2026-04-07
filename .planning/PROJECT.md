@@ -12,11 +12,9 @@ Reliably fetch structured post data from Instagram at scale without getting rate
 
 ### Validated
 
-(None yet — ship to validate)
+- ✓ Read input file containing Instagram shortcodes or full URLs (one per line, handles both formats) — Phase 1
 
 ### Active
-
-- [ ] Read input file containing Instagram shortcodes or full URLs (one per line, handles both formats)
 - [ ] Authenticate to Instagram via interactive credential prompt at startup
 - [ ] Fetch post data for each entry using `instagram-private-api`
 - [ ] Output CSV to stdout with 13 columns: Code, Position, Username, Is Verified, Media Type, Media URL, Caption, Likes, Comments, Reshares, Posted Date, Permalink, User Profile Picture
@@ -73,4 +71,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-07 after initialization*
+*Last updated: 2026-04-07 after Phase 1 completion*
