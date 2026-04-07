@@ -13,13 +13,13 @@ Reliably fetch structured post data from Instagram at scale without getting rate
 ### Validated
 
 - ✓ Read input file containing Instagram shortcodes or full URLs (one per line, handles both formats) — Phase 1
+- ✓ Authenticate to Instagram via interactive credential prompt at startup — Phase 2
+- ✓ Fetch post data for each entry using `instagram-private-api` — Phase 2
+- ✓ Safe rate limiting with long delays between requests to minimize ban risk — Phase 2
+- ✓ Skip failed fetches (deleted, private, rate-limited posts) with warnings to stderr — Phase 2
 
 ### Active
-- [ ] Authenticate to Instagram via interactive credential prompt at startup
-- [ ] Fetch post data for each entry using `instagram-private-api`
 - [ ] Output CSV to stdout with 13 columns: Code, Position, Username, Is Verified, Media Type, Media URL, Caption, Likes, Comments, Reshares, Posted Date, Permalink, User Profile Picture
-- [ ] Safe rate limiting with long delays between requests to minimize ban risk
-- [ ] Skip failed fetches (deleted, private, rate-limited posts) with warnings to stderr
 - [ ] Handle hundreds of posts in a single run
 
 ### Out of Scope
@@ -49,9 +49,10 @@ Reliably fetch structured post data from Instagram at scale without getting rate
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | CSV to stdout | Simplest output for piping, redirecting, or opening in Excel | — Pending |
-| Prompt auth each run | No stored credentials, simpler security model | — Pending |
-| Safe & slow rate limiting | Account safety over speed for hundreds of posts | — Pending |
-| Skip & log on errors | Don't halt bulk runs for individual failures | — Pending |
+| Prompt auth each run | No stored credentials, simpler security model | Implemented Phase 2 |
+| Safe & slow rate limiting | Account safety over speed for hundreds of posts | Implemented Phase 2 (3-5s random delay) |
+| Skip & log on errors | Don't halt bulk runs for individual failures | Implemented Phase 2 |
+| skipLibCheck in tsconfig | instagram-private-api ships broken type declarations | Phase 2 auto-fix |
 
 ## Evolution
 
@@ -71,4 +72,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-07 after Phase 1 completion*
+*Last updated: 2026-04-07 after Phase 2 completion*
