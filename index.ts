@@ -110,7 +110,67 @@ async function promptVerificationCode(prompt: string): Promise<string> {
   return code.trim();
 }
 
-function main(): void {
+async function loginToInstagram(
+  username: string,
+  password: string,
+  isRetry = false
+): Promise<IgApiClient> {
+  const client = new IgApiClient();
+  client.state.generateDevice(username);
+
+  try {
+    await client.account.login(username, password);
+    process.stderr.write("Login successful.\n");
+    return client;
+  } catch (err) {
+    if (err instanceof IgLoginBadPasswordError) {
+      if (isRetry) {
+        process.stderr.write(
+          "Error: incorrect credentials on second attempt. Exiting.\n"
+        );
+        process.exit(1);
+      }
+      process.stderr.write("Wrong username or password. Please try again.\n");
+      const creds = await promptCredentials();
+      return loginToInstagram(creds.username, creds.password, true);
+    }
+
+    if (err instanceof IgLoginTwoFactorRequiredError) {
+      const twoFactorIdentifier =
+        (err as any).response.body.two_factor_info.two_factor_identifier;
+      const code = await promptVerificationCode(
+        "Two-factor code (SMS or authenticator app): "
+      );
+      await client.account.twoFactorLogin({
+        username,
+        verificationCode: code,
+        twoFactorIdentifier,
+        verificationMethod: "1",
+        trustThisDevice: "0",
+      });
+      process.stderr.write("Login successful (2FA verified).\n");
+      return client;
+    }
+
+    if (err instanceof IgCheckpointError) {
+      process.stderr.write(
+        "Instagram requires verification. Requesting code via SMS...\n"
+      );
+      await client.challenge.auto(true);
+      const code = await promptVerificationCode(
+        "Verification code from SMS: "
+      );
+      await client.challenge.sendSecurityCode(code);
+      process.stderr.write("Login successful (challenge verified).\n");
+      return client;
+    }
+
+    // Unknown error — propagate
+    throw err;
+  }
+}
+
+async function main(): Promise<void> {
   const args = process.argv.slice(2);
 
   // No arguments → print usage and exit 0 (per D-06)
@@ -139,10 +199,23 @@ function main(): void {
     }
   }
 
-  // Output one shortcode per line to stdout
-  for (const code of shortcodes) {
-    process.stdout.write(code + "\n");
+  if (shortcodes.length === 0) {
+    process.stderr.write("No valid shortcodes found in input file.\n");
+    process.exit(0);
   }
+
+  // Prompt for credentials and authenticate (AUTH-01, AUTH-02)
+  const creds = await promptCredentials();
+  const client = await loginToInstagram(creds.username, creds.password);
+
+  // TODO (Phase 2 Plan 02): fetch post data for each shortcode using client
+  // TODO (Phase 3): output CSV rows
+  process.stderr.write(
+    `Authenticated. Ready to fetch ${shortcodes.length} post(s).\n`
+  );
 }
 
-main();
+main().catch((err) => {
+  process.stderr.write(`Fatal error: ${err.message ?? String(err)}\n`);
+  process.exit(1);
+});
