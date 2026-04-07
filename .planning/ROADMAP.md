@@ -43,7 +43,7 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — Credential prompting and Instagram login with 2FA/challenge handling
+- [x] 02-01-PLAN.md — Credential prompting and Instagram login with 2FA/challenge handling
 - [ ] 02-02-PLAN.md — Post fetching with rate limiting, progress output, and error handling
 
 ### Phase 3: Output
@@ -64,5 +64,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 1/1 | Complete   | 2026-04-07 |
-| 2. Auth & Fetch | 0/2 | Not started | - |
+| 2. Auth & Fetch | 1/2 | In Progress|  |
 | 3. Output | 0/? | Not started | - |
