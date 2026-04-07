@@ -243,6 +243,70 @@ async function fetchPost(
   };
 }
 
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function fetchAllPosts(
+  client: IgApiClient,
+  shortcodes: string[]
+): Promise<PostData[]> {
+  const results: PostData[] = [];
+  const total = shortcodes.length;
+
+  for (let i = 0; i < shortcodes.length; i++) {
+    const shortcode = shortcodes[i];
+    const position = i + 1;
+
+    process.stderr.write(`Fetching ${position}/${total}...\n`);
+
+    try {
+      const post = await fetchPost(client, shortcode, position);
+      if (post) {
+        results.push(post);
+      } else {
+        process.stderr.write(
+          `Warning: no data returned for shortcode ${shortcode}, skipping.\n`
+        );
+      }
+    } catch (err) {
+      // Rate limit handling (D-09): pause 60s then retry once; stop if it fails again
+      if (err instanceof IgResponseError && err.response.statusCode === 429) {
+        process.stderr.write(
+          `Rate limited. Pausing 60 seconds before retrying ${shortcode}...\n`
+        );
+        await sleep(60_000);
+        try {
+          const post = await fetchPost(client, shortcode, position);
+          if (post) {
+            results.push(post);
+          }
+        } catch (retryErr) {
+          process.stderr.write(
+            `Error: rate limit persists after pause. Stopping fetch early.\n` +
+              `Collected ${results.length} of ${total} posts.\n`
+          );
+          return results;
+        }
+      } else {
+        // Any other error: skip and warn (D-08: no retry on other failures)
+        const message = err instanceof Error ? err.message : String(err);
+        process.stderr.write(
+          `Warning: failed to fetch ${shortcode}: ${message}\n`
+        );
+      }
+    }
+
+    // Apply random 3-5 second delay between fetches (D-04), skip after last item
+    if (i < shortcodes.length - 1) {
+      const delayMs = Math.floor(Math.random() * 2000) + 3000; // 3000-4999ms
+      await sleep(delayMs);
+    }
+  }
+
+  return results;
+}
+
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
 
@@ -281,10 +345,12 @@ async function main(): Promise<void> {
   const creds = await promptCredentials();
   const client = await loginToInstagram(creds.username, creds.password);
 
-  // TODO (Phase 2 Plan 02): fetch post data for each shortcode using client
-  // TODO (Phase 3): output CSV rows
+  // Fetch post data for each shortcode (FETCH-01, FETCH-02, FETCH-03)
+  const posts = await fetchAllPosts(client, shortcodes);
+
+  // TODO (Phase 3): output CSV rows for each post in `posts`
   process.stderr.write(
-    `Authenticated. Ready to fetch ${shortcodes.length} post(s).\n`
+    `Done. Fetched ${posts.length}/${shortcodes.length} post(s).\n`
   );
 }
 
