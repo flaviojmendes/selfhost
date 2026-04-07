@@ -381,7 +381,16 @@ async function main(): Promise<void> {
   // Fetch post data for each shortcode (FETCH-01, FETCH-02, FETCH-03)
   const posts = await fetchAllPosts(client, shortcodes);
 
-  // TODO (Phase 3): output CSV rows for each post in `posts`
+  // Generate and output CSV (OUT-01, OUT-02)
+  const csv = postsToCsv(posts);
+  process.stdout.write(csv);
+
+  // Summary to stderr (per D-08: warn if all posts failed)
+  if (posts.length === 0) {
+    process.stderr.write(
+      `Warning: all posts failed to fetch. CSV contains header row only.\n`
+    );
+  }
   process.stderr.write(
     `Done. Fetched ${posts.length}/${shortcodes.length} post(s).\n`
   );
