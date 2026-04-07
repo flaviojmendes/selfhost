@@ -54,7 +54,10 @@ Plans:
   1. Running the tool produces CSV on stdout with a correct header row as first line
   2. Each fetched post produces exactly one CSV row with all 13 columns: Code, Position, Username, Is Verified, Media Type, Media URL, Caption, Likes, Comments, Reshares, Posted Date, Permalink, User Profile Picture
   3. Output can be piped to a file (`node index.js posts.txt > out.csv`) and opened in a spreadsheet application without errors
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+- [ ] 03-01-PLAN.md — CSV generation and end-to-end output wiring
 
 ## Progress
 
