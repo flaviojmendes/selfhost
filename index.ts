@@ -9,6 +9,7 @@ import {
   IgLoginBadPasswordError,
   IgLoginTwoFactorRequiredError,
   IgCheckpointError,
+  IgResponseError,
 } from "instagram-private-api";
 
 // Instagram URL patterns to extract shortcode from (per D-09):
@@ -168,6 +169,78 @@ async function loginToInstagram(
     // Unknown error — propagate
     throw err;
   }
+}
+
+interface PostData {
+  shortcode: string;
+  position: number; // 1-based index in input file
+  username: string;
+  isVerified: boolean;
+  mediaType: "photo" | "video" | "carousel";
+  mediaUrl: string;
+  caption: string;
+  likes: number;
+  comments: number;
+  reshares: number;
+  postedAt: Date;
+  permalink: string;
+  profilePicUrl: string;
+}
+
+function shortcodeToMediaId(shortcode: string): string {
+  const ALPHABET =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  let n = BigInt(0);
+  for (const char of shortcode) {
+    const idx = ALPHABET.indexOf(char);
+    if (idx === -1) throw new Error(`Invalid shortcode character: ${char}`);
+    n = n * BigInt(64) + BigInt(idx);
+  }
+  return n.toString();
+}
+
+async function fetchPost(
+  client: IgApiClient,
+  shortcode: string,
+  position: number
+): Promise<PostData | null> {
+  const mediaId = shortcodeToMediaId(shortcode);
+  const info = await client.media.info(mediaId);
+  const item = info.items[0];
+
+  if (!item) return null;
+
+  // Determine media type and URL (per D-06: carousel -> first item only)
+  let mediaType: PostData["mediaType"];
+  let mediaUrl: string;
+
+  if (item.media_type === 8) {
+    mediaType = "carousel";
+    const first = (item as any).carousel_media?.[0];
+    mediaUrl = first?.image_versions2?.candidates?.[0]?.url ?? "";
+  } else if (item.media_type === 2) {
+    mediaType = "video";
+    mediaUrl = (item as any).video_versions?.[0]?.url ?? "";
+  } else {
+    mediaType = "photo";
+    mediaUrl = (item as any).image_versions2?.candidates?.[0]?.url ?? "";
+  }
+
+  return {
+    shortcode,
+    position,
+    username: item.user?.username ?? "",
+    isVerified: item.user?.is_verified ?? false,
+    mediaType,
+    mediaUrl,
+    caption: (item as any).caption?.text ?? "",
+    likes: item.like_count ?? 0,
+    comments: item.comment_count ?? 0,
+    reshares: (item as any).reshare_count ?? 0,
+    postedAt: new Date(item.taken_at * 1000),
+    permalink: `https://www.instagram.com/p/${shortcode}/`,
+    profilePicUrl: item.user?.profile_pic_url ?? "",
+  };
 }
 
 async function main(): Promise<void> {
