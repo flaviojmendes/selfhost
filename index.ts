@@ -247,6 +247,39 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function escapeCsvField(value: string): string {
+  if (value.includes('"') || value.includes(',') || value.includes('\n') || value.includes('\r')) {
+    return '"' + value.replace(/"/g, '""') + '"';
+  }
+  return value;
+}
+
+function postsToCsv(posts: PostData[]): string {
+  const CSV_HEADER = "Code,Position,Username,Is Verified,Media Type,Media URL,Caption,Likes,Comments,Reshares,Posted Date,Permalink,User Profile Picture";
+  let csv = CSV_HEADER + "\n";
+
+  for (const post of posts) {
+    const fields = [
+      post.shortcode,
+      String(post.position),
+      post.username,
+      String(post.isVerified),
+      post.mediaType,
+      post.mediaUrl,
+      post.caption,
+      String(post.likes),
+      String(post.comments),
+      String(post.reshares),
+      post.postedAt.toISOString(),
+      post.permalink,
+      post.profilePicUrl,
+    ].map(escapeCsvField);
+    csv += fields.join(",") + "\n";
+  }
+
+  return csv;
+}
+
 async function fetchAllPosts(
   client: IgApiClient,
   shortcodes: string[]
