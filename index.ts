@@ -3,6 +3,13 @@
 
 import * as fs from "fs";
 import * as path from "path";
+import * as readline from "readline";
+import {
+  IgApiClient,
+  IgLoginBadPasswordError,
+  IgLoginTwoFactorRequiredError,
+  IgCheckpointError,
+} from "instagram-private-api";
 
 // Instagram URL patterns to extract shortcode from (per D-09):
 // - instagram.com/p/CODE
@@ -43,6 +50,64 @@ function extractShortcode(line: string): string | null {
   // Neither — skip with warning (per D-10)
   process.stderr.write(`Warning: skipping unrecognized line: ${trimmed}\n`);
   return null;
+}
+
+async function promptCredentials(): Promise<{
+  username: string;
+  password: string;
+}> {
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stderr,
+  });
+
+  const question = (prompt: string): Promise<string> =>
+    new Promise((resolve) => rl.question(prompt, resolve));
+
+  const username = await question("Instagram username: ");
+
+  // Close readline before entering raw mode for hidden password input
+  rl.close();
+
+  const password = await new Promise<string>((resolve) => {
+    process.stderr.write("Instagram password: ");
+    let answer = "";
+    process.stdin.setRawMode(true);
+    process.stdin.resume();
+    process.stdin.setEncoding("utf8");
+    const handler = (char: string) => {
+      if (char === "\n" || char === "\r" || char === "\u0003") {
+        if (char === "\u0003") process.exit(1); // Ctrl+C
+        process.stdin.setRawMode(false);
+        process.stdin.pause();
+        process.stdin.removeListener("data", handler);
+        process.stderr.write("\n");
+        resolve(answer);
+      } else if (char === "\u007F") {
+        // Backspace
+        if (answer.length > 0) {
+          answer = answer.slice(0, -1);
+        }
+      } else {
+        answer += char;
+      }
+    };
+    process.stdin.on("data", handler);
+  });
+
+  return { username: username.trim(), password };
+}
+
+async function promptVerificationCode(prompt: string): Promise<string> {
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stderr,
+  });
+  const code = await new Promise<string>((resolve) =>
+    rl.question(prompt, resolve)
+  );
+  rl.close();
+  return code.trim();
 }
 
 function main(): void {
