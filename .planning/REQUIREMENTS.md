@@ -7,8 +7,8 @@
 
 ### Input
 
-- [ ] **INPUT-01**: Tool reads a text file with one entry per line (shortcodes or full Instagram URLs)
-- [ ] **INPUT-02**: Tool auto-detects whether each line is a shortcode or full URL and extracts the shortcode
+- [x] **INPUT-01**: Tool reads a text file with one entry per line (shortcodes or full Instagram URLs)
+- [x] **INPUT-02**: Tool auto-detects whether each line is a shortcode or full URL and extracts the shortcode
 
 ### Authentication
 
@@ -53,8 +53,8 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INPUT-01 | Phase 1 | Pending |
-| INPUT-02 | Phase 1 | Pending |
+| INPUT-01 | Phase 1 | Complete |
+| INPUT-02 | Phase 1 | Complete |
 | AUTH-01 | Phase 2 | Pending |
 | AUTH-02 | Phase 2 | Pending |
 | FETCH-01 | Phase 2 | Pending |
