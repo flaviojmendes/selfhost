@@ -12,19 +12,19 @@
 
 ### Authentication
 
-- [ ] **AUTH-01**: Tool prompts for Instagram username and password at startup
-- [ ] **AUTH-02**: Tool authenticates with Instagram via `instagram-private-api`
+- [x] **AUTH-01**: Tool prompts for Instagram username and password at startup
+- [x] **AUTH-02**: Tool authenticates with Instagram via `instagram-private-api`
 
 ### Fetching
 
-- [ ] **FETCH-01**: Tool fetches post data for each shortcode using `instagram-private-api`
-- [ ] **FETCH-02**: Tool applies conservative delays between requests to avoid rate limiting
-- [ ] **FETCH-03**: Tool skips posts that fail to fetch (deleted, private, rate-limited) and logs warning to stderr
+- [x] **FETCH-01**: Tool fetches post data for each shortcode using `instagram-private-api`
+- [x] **FETCH-02**: Tool applies conservative delays between requests to avoid rate limiting
+- [x] **FETCH-03**: Tool skips posts that fail to fetch (deleted, private, rate-limited) and logs warning to stderr
 
 ### Output
 
-- [ ] **OUT-01**: Tool outputs CSV to stdout with header row
-- [ ] **OUT-02**: Each row contains: Code, Position, Username, Is Verified, Media Type, Media URL, Caption, Likes, Comments, Reshares, Posted Date, Permalink, User Profile Picture
+- [x] **OUT-01**: Tool outputs CSV to stdout with header row
+- [x] **OUT-02**: Each row contains: Code, Position, Username, Is Verified, Media Type, Media URL, Caption, Likes, Comments, Reshares, Posted Date, Permalink, User Profile Picture
 
 ## v2 Requirements
 
@@ -55,13 +55,13 @@
 |-------------|-------|--------|
 | INPUT-01 | Phase 1 | Complete |
 | INPUT-02 | Phase 1 | Complete |
-| AUTH-01 | Phase 2 | Pending |
-| AUTH-02 | Phase 2 | Pending |
-| FETCH-01 | Phase 2 | Pending |
-| FETCH-02 | Phase 2 | Pending |
-| FETCH-03 | Phase 2 | Pending |
-| OUT-01 | Phase 3 | Pending |
-| OUT-02 | Phase 3 | Pending |
+| AUTH-01 | Phase 2 | Complete |
+| AUTH-02 | Phase 2 | Complete |
+| FETCH-01 | Phase 2 | Complete |
+| FETCH-02 | Phase 2 | Complete |
+| FETCH-03 | Phase 2 | Complete |
+| OUT-01 | Phase 3 | Complete |
+| OUT-02 | Phase 3 | Complete |
 
 **Coverage:**
 - v1 requirements: 9 total
